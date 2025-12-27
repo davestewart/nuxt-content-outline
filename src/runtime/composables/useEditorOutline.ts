@@ -1,4 +1,5 @@
 import { ref, computed, watch, type Ref } from 'vue'
+import type { Root } from 'mdast'
 import { MarkdownOutline } from '../../core/MarkdownOutline'
 import type { OutlineNode, Section, MovePosition, OutlineUIState } from '../../core/types'
 
@@ -11,15 +12,23 @@ export interface UseEditorOutlineOptions {
     debounceMs?: number
     /** Callback when outline changes the markdown */
     onUpdate?: (markdown: string) => void
-    /** Callback to scroll editor to a heading */
-    onScrollTo?: (sectionId: string, headingText: string) => void
+    /** Callback to scroll editor to a heading (line is 1-indexed) */
+    onScrollTo?: (sectionId: string, headingText: string, line?: number) => void
+    /** Callback when a section is selected (click or Enter) */
+    onSelect?: (sectionId: string, section: Section) => void
+    /** Callback when a section is moved */
+    onMove?: (sectionId: string, markdown: string) => void
+    /** Callback when a section is deleted */
+    onDelete?: (sectionId: string, markdown: string) => void
+    /** Callback when a section is promoted/demoted */
+    onDepthChange?: (sectionId: string, newDepth: number, markdown: string) => void
 }
 
 /**
  * Composable for managing EditorOutline state and interactions
  */
 export function useEditorOutline(
-    markdown: Ref<string>,
+    markdown: Ref<string | Root>,
     options: UseEditorOutlineOptions = {},
 ) {
     const {
@@ -28,6 +37,10 @@ export function useEditorOutline(
         debounceMs = 300,
         onUpdate,
         onScrollTo,
+        onSelect,
+        onMove,
+        onDelete,
+        onDepthChange,
     } = options
 
     // Core outline instance
@@ -95,6 +108,7 @@ export function useEditorOutline(
         if (result) {
             syncTree()
             emitUpdate()
+            onMove?.(id, outline.toMarkdown())
         }
         return result
     }
@@ -105,6 +119,10 @@ export function useEditorOutline(
         if (result) {
             syncTree()
             emitUpdate()
+            const node = outline.getNode(id)
+            if (node) {
+                onDepthChange?.(id, node.depth, outline.toMarkdown())
+            }
         }
         return result
     }
@@ -115,8 +133,25 @@ export function useEditorOutline(
         if (result) {
             syncTree()
             emitUpdate()
+            const node = outline.getNode(id)
+            if (node) {
+                onDepthChange?.(id, node.depth, outline.toMarkdown())
+            }
         }
         return result
+    }
+
+    /**
+     * Select a node (triggers onSelect callback - for click/Enter only)
+     */
+    function selectNode(id: string): void {
+        if (!outline) return
+        setFocus(id)
+        const section = outline.getSection(id)
+        if (section) {
+            onSelect?.(id, section)
+            onScrollTo?.(id, section.text, section.line)
+        }
     }
 
     /**
@@ -249,6 +284,7 @@ export function useEditorOutline(
         if (result) {
             syncTree()
             emitUpdate()
+            onDelete?.(id, outline.toMarkdown())
         }
         return result
     }
@@ -442,6 +478,13 @@ export function useEditorOutline(
             return true
         }
 
+        // Select/Enter - triggers onSelect callback and scroll
+        if (event.key === 'Enter' && focusedId) {
+            event.preventDefault()
+            selectNode(focusedId)
+            return true
+        }
+
         // Cut/Paste
         if (event.key === 'x' && isMeta && focusedId) {
             event.preventDefault()
@@ -459,6 +502,25 @@ export function useEditorOutline(
             return true
         }
 
+        // Delete
+        if ((event.key === 'Delete' || event.key === 'Backspace') && focusedId) {
+            event.preventDefault()
+            deleteSection(focusedId)
+            return true
+        }
+
+        // Tab for indent/outdent
+        if (event.key === 'Tab' && focusedId) {
+            event.preventDefault()
+            if (event.shiftKey) {
+                promoteSection(focusedId) // Shift+Tab = outdent/promote
+            }
+            else {
+                demoteSection(focusedId) // Tab = indent/demote
+            }
+            return true
+        }
+
         return false
     }
 
@@ -468,7 +530,12 @@ export function useEditorOutline(
         if (updateTimer) clearTimeout(updateTimer)
         updateTimer = setTimeout(() => {
             if (outline) {
-                outline.updateFromMarkdown(newValue)
+                if (typeof newValue === 'string') {
+                    outline.updateFromMarkdown(newValue)
+                }
+                else {
+                    outline.updateFromAST(newValue)
+                }
                 syncTree()
             }
         }, debounceMs)
@@ -518,6 +585,7 @@ export function useEditorOutline(
 
         // Integration
         scrollToSection,
+        selectNode,
         handleKeyDown,
 
         // Utility

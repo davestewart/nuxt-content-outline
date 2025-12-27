@@ -8,22 +8,13 @@ import type {
     MarkdownOutlineOptions,
     HeadingWithId,
 } from './types'
-import { extractText, generateId } from './types'
+import { extractText, generateUniqueSlug } from './types'
 
 /**
  * Check if a node is a heading
  */
 function isHeading(node: Content): node is HeadingWithId {
     return node.type === 'heading'
-}
-
-/**
- * Get or create an ID for a heading node
- */
-function getHeadingId(heading: HeadingWithId): string {
-    if (!heading.data) heading.data = {}
-    if (!heading.data.id) heading.data.id = generateId()
-    return heading.data.id
 }
 
 /**
@@ -34,14 +25,45 @@ function getHeadingId(heading: HeadingWithId): string {
 export class MarkdownOutline {
     private ast: Root
     private options: Required<MarkdownOutlineOptions>
+    private slugCounts: Map<string, number> = new Map()
 
-    constructor(markdown: string, options: MarkdownOutlineOptions = {}) {
+    constructor(content: string | Root, options: MarkdownOutlineOptions = {}) {
         this.options = {
             minDepth: options.minDepth ?? 2,
             maxDepth: options.maxDepth ?? 6,
         }
-        this.ast = fromMarkdown(markdown)
+        if (typeof content === 'string') {
+            this.ast = fromMarkdown(content)
+        }
+        else {
+            this.ast = content
+        }
+        this.assignHeadingIds()
     }
+
+    /**
+     * Update outline from an AST
+     */
+    updateFromAST(ast: Root): void {
+        this.ast = ast
+        this.assignHeadingIds()
+    }
+
+    /**
+     * Assign GitHub-style slug IDs to all headings
+     */
+    private assignHeadingIds(): void {
+        this.slugCounts.clear()
+        for (const node of this.ast.children) {
+            if (isHeading(node) && node.depth >= this.options.minDepth) {
+                const text = extractText(node.children)
+                if (!node.data) node.data = {}
+                node.data.id = generateUniqueSlug(text, this.slugCounts)
+            }
+        }
+    }
+
+
 
     /**
      * Find the start/end indices for a section.
@@ -90,7 +112,7 @@ export class MarkdownOutline {
             const node = children[i]
 
             if (node && isHeading(node) && node.depth >= this.options.minDepth) {
-                const id = getHeadingId(node)
+                const id = node.data!.id!
                 const { end } = this.findSectionRange(i)
 
                 // Content is nodes between heading and next heading (any level >= minDepth)
@@ -111,6 +133,7 @@ export class MarkdownOutline {
                     startIndex: i,
                     endIndex: end,
                     content,
+                    line: node.position?.start?.line,
                 })
             }
         }
@@ -269,14 +292,15 @@ export class MarkdownOutline {
         const targetHeading = this.ast.children[targetIdx]
         if (!targetHeading || !isHeading(targetHeading)) return null
 
-        const id = generateId()
+        // Temporary ID placeholder - will be overwritten by assignHeadingIds
+        const tempId = 'temp-id'
         const depth = position === 'into' ? targetHeading.depth + 1 : targetHeading.depth
 
         const heading: HeadingWithId = {
             type: 'heading',
             depth: depth as 1 | 2 | 3 | 4 | 5 | 6,
             children: [{ type: 'text', value: headingText }],
-            data: { id },
+            data: { id: tempId },
         }
 
         const nodesToInsert: Content[] = [heading]
@@ -298,7 +322,14 @@ export class MarkdownOutline {
         }
 
         this.ast.children.splice(insertIdx, 0, ...nodesToInsert)
-        return id
+
+        // Re-assign IDs to ensure determinism and get the real new ID
+        this.assignHeadingIds()
+
+        // Find the node we just inserted to return its new correct ID
+        // Since we know the insertion index, we can look it up, 
+        // OR we can rely on the fact that assignHeadingIds updates references.
+        return heading.data?.id ?? null
     }
 
     /**
@@ -369,19 +400,8 @@ export class MarkdownOutline {
     // ============ Sync ============
 
     updateFromMarkdown(markdown: string): void {
-        const oldSections = this.getSections()
         this.ast = fromMarkdown(markdown)
-
-        // Try to preserve IDs for matching sections
-        const newSections = this.getSections()
-        for (const newSection of newSections) {
-            const match = oldSections.find(
-                (old) => old.text === newSection.text && old.depth === newSection.depth,
-            )
-            if (match) {
-                newSection.heading.data = { ...newSection.heading.data, id: match.id }
-            }
-        }
+        this.assignHeadingIds()
     }
 
     // ============ Export ============

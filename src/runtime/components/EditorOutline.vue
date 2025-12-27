@@ -20,7 +20,7 @@ const emit = defineEmits<{
   /** Emitted when outline changes the markdown */
   (e: 'update:modelValue', value: string): void
   /** Emitted when user clicks a heading to scroll */
-  (e: 'scrollTo', sectionId: string, headingText: string): void
+  (e: 'scrollTo', sectionId: string, headingText: string, line?: number): void
 }>()
 
 const model = defineModel<string>({ required: true })
@@ -35,8 +35,8 @@ const outline = useEditorOutline(model, {
   onUpdate: (markdown: string) => {
     model.value = markdown
   },
-  onScrollTo: (sectionId: string, headingText: string) => {
-    emit('scrollTo', sectionId, headingText)
+  onScrollTo: (sectionId: string, headingText: string, line?: number) => {
+    emit('scrollTo', sectionId, headingText, line)
   },
 })
 

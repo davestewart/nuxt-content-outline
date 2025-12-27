@@ -28,6 +28,8 @@ export interface Section {
     endIndex: number
     /** Content nodes between this heading and the next */
     content: Content[]
+    /** Line number (1-indexed) in the source markdown where heading starts */
+    line?: number
 }
 
 /**
@@ -104,8 +106,33 @@ export function extractText(children: PhrasingContent[]): string {
 }
 
 /**
- * Generate a unique ID for a section
+ * Convert text to a GitHub-style slug
+ * Examples: "Hello World" -> "hello-world", "API Response" -> "api-response"
  */
-export function generateId(): string {
-    return `section-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+export function slugify(text: string): string {
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '') // Remove non-word chars (except spaces and hyphens)
+        .replace(/\s+/g, '-') // Replace spaces with hyphens
+        .replace(/-+/g, '-') // Replace multiple hyphens with single
+        .replace(/^-+|-+$/g, '') // Remove leading/trailing hyphens
 }
+
+/**
+ * Generate a unique slug for a heading, handling duplicates GitHub-style
+ * Uses the slugCounts map to track occurrences and append -1, -2, etc.
+ */
+export function generateUniqueSlug(text: string, slugCounts: Map<string, number>): string {
+    const baseSlug = slugify(text)
+    const count = slugCounts.get(baseSlug) ?? 0
+    slugCounts.set(baseSlug, count + 1)
+
+    if (count === 0) {
+        return baseSlug
+    }
+    return `${baseSlug}-${count}`
+}
+
+
+

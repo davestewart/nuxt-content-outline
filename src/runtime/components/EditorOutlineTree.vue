@@ -12,8 +12,7 @@ const depth = props.depth ?? 0
 
 function handleNodeClick (node: OutlineNode, event: MouseEvent) {
   event.stopPropagation()
-  props.outline.setFocus(node.id)
-  props.outline.scrollToSection(node.id)
+  props.outline.selectNode(node.id)
 }
 
 function handleToggle (node: OutlineNode, event: MouseEvent) {
@@ -50,6 +49,7 @@ function getNodeClasses (node: OutlineNode) {
         <button
           v-if="node.children.length > 0"
           class="outline-node__toggle"
+          tabindex="-1"
           @click="handleToggle(node, $event)"
         >
           <svg

@@ -1,22 +1,12 @@
 import type { Root, Content, Heading } from 'mdast'
-import { fromMarkdown } from 'mdast-util-from-markdown'
 import type { Section, OutlineNode, HeadingWithId } from './types'
-import { extractText, generateId } from './types'
+import { extractText, generateUniqueSlug } from './types'
 
 /**
  * Check if a node is a heading
  */
-export function isHeading(node: Content): node is HeadingWithId {
-    return node.type === 'heading'
-}
-
-/**
- * Get or create an ID for a heading node
- */
-export function getHeadingId(heading: HeadingWithId): string {
-    if (!heading.data) heading.data = {}
-    if (!heading.data.id) heading.data.id = generateId()
-    return heading.data.id
+export function isHeading(node: Content | undefined): node is HeadingWithId {
+    return node?.type === 'heading'
 }
 
 /**
@@ -28,12 +18,16 @@ export function getHeadingId(heading: HeadingWithId): string {
 export function findSections(ast: Root, minDepth = 2): Section[] {
     const sections: Section[] = []
     const children = ast.children
+    const slugCounts = new Map<string, number>()
 
     for (let i = 0; i < children.length; i++) {
         const node = children[i]
 
-        if (isHeading(node) && node.depth >= minDepth) {
-            const id = getHeadingId(node)
+        if (node && isHeading(node) && node.depth >= minDepth) {
+            const text = extractText(node.children)
+            if (!node.data) node.data = {}
+            node.data.id = generateUniqueSlug(text, slugCounts)
+            const id = node.data.id
             const depth = node.depth
 
             // Find the end boundary: next heading of equal or higher level (for tree structure)
@@ -51,6 +45,7 @@ export function findSections(ast: Root, minDepth = 2): Section[] {
             const content: Content[] = []
             for (let j = i + 1; j < children.length; j++) {
                 const next = children[j]
+                if (!next) continue
                 if (isHeading(next) && next.depth >= minDepth) {
                     break // Stop at any tracked heading
                 }
