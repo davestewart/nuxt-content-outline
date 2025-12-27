@@ -1,4 +1,8 @@
-# Welcome to the Guide
+---
+title: Guide
+---
+
+# Getting Started Guide
 
 This is an example markdown document to demonstrate the EditorOutline component.
 

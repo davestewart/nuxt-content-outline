@@ -1,66 +1,69 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, computed } from 'vue'
 
-// Example markdown content
-const exampleMarkdown = `# Document Title
+const route = useRoute()
 
-## Introduction
+// Fetch all documents for navigation
+const { data: docs } = await useAsyncData('docs', () => queryCollection('docs').select('path', 'title').all())
 
-This is an introduction paragraph explaining the purpose of this document.
+// Fetch current page content
+const { data: page } = await useAsyncData(() => `page-${route.path}`, () => queryCollection('docs').path(route.path).first())
 
-### Background
+// Reactive markdown content for the editor
+const markdown = ref('')
 
-Some background information about the topic at hand.
+// Update markdown when page data changes
+watch(page, (newPage) => {
+  if (newPage) {
+    markdown.value = newPage
+    .rawbody.trim()
+  }
+}, { immediate: true })
 
-### Motivation
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+const mirrorRef = ref<HTMLDivElement | null>(null)
 
-Why we decided to pursue this direction.
+function handleScrollTo (sectionId: string, headingText: string, line?: number) {
+  if (!textareaRef.value || !mirrorRef.value || !line) return
 
-## Main Content
+  const textarea = textareaRef.value
+  const mirror = mirrorRef.value
 
-The main body of the document with detailed information.
+  // Copy essential styles to mirror
+  const style = window.getComputedStyle(textarea)
+  // Use clientWidth to match the available content width (excluding scrollbar)
+  mirror.style.width = textarea.clientWidth + 'px'
+  mirror.style.padding = style.padding
+  mirror.style.border = style.border
+  mirror.style.boxSizing = style.boxSizing // Important: match box model
+  mirror.style.font = style.font
+  mirror.style.lineHeight = style.lineHeight
+  mirror.style.whiteSpace = 'pre-wrap'
+  mirror.style.wordWrap = 'break-word'
+  
+  // Get content up to the target line
+  const lines = markdown.value.split('\n')
+  // Take lines before the target line (line - 1 because line is 1-indexed)
+  const contentBefore = lines.slice(0, line - 1).join('\n')
+  
+  // Set content to mirror
+  // We add a specific character to ensure the last line is counted even if empty
+  // But for scroll position we just want the height of everything before
+  mirror.textContent = contentBefore
 
-### First Topic
+  // Calculate position
+  // mirror.scrollHeight includes padding-top + content + padding-bottom.
+  // We want to scroll to the top of the *next* line, which starts at (padding-top + content).
+  // So we subtract the padding-bottom of the mirror to align exactly.
+  const paddingBottom = parseFloat(style.paddingBottom) || 0
+  const scrollTop = mirror.scrollHeight - paddingBottom - paddingBottom
 
-Details about the first topic we're covering.
-
-#### Subtopic A
-
-A deeper dive into subtopic A.
-
-#### Subtopic B
-
-A deeper dive into subtopic B.
-
-### Second Topic
-
-Details about the second topic.
-
-## Conclusion
-
-A summary of what we've covered and next steps.
-
-### Key Takeaways
-
-- Point one
-- Point two
-- Point three
-
-### Next Steps
-
-What you should do after reading this document.
-`
-
-// Reactive markdown content
-const markdown = ref(exampleMarkdown)
-
-// Handle scroll-to events from outline
-function handleScrollTo (sectionId: string, headingText: string) {
-  console.log('Scroll to:', sectionId, headingText)
-  // In a real implementation, this would scroll the UEditor to the heading
+  textarea.scrollTo({
+    top: scrollTop,
+    behavior: 'smooth'
+  })
 }
 
-// Copy to clipboard
 async function copyToClipboard () {
   try {
     await navigator.clipboard.writeText(markdown.value)
@@ -71,7 +74,6 @@ async function copyToClipboard () {
   }
 }
 
-// Download as .md file
 function downloadMarkdown () {
   const blob = new Blob([markdown.value], { type: 'text/markdown' })
   const url = URL.createObjectURL(blob)
@@ -82,7 +84,6 @@ function downloadMarkdown () {
   URL.revokeObjectURL(url)
 }
 
-// Load from file
 function handleFileUpload (event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
@@ -94,168 +95,89 @@ function handleFileUpload (event: Event) {
   }
   reader.readAsText(file)
 }
-
-// Load example templates
-const templates = {
-  guide: exampleMarkdown,
-  article: `# Article Title
-
-## Introduction
-
-A compelling introduction to grab the reader's attention.
-
-## The Problem
-
-What issue are we addressing?
-
-### Current Situation
-
-How things stand today.
-
-### Challenges
-
-The obstacles we face.
-
-## The Solution
-
-Our proposed approach.
-
-### Implementation
-
-How to put it into practice.
-
-### Benefits
-
-What you'll gain.
-
-## Conclusion
-
-Wrapping up our discussion.
-`,
-  docs: `# API Documentation
-
-## Overview
-
-Brief description of what this API does.
-
-## Authentication
-
-### API Keys
-
-How to obtain and use API keys.
-
-### OAuth
-
-Setting up OAuth authentication.
-
-## Endpoints
-
-### GET /users
-
-Retrieve a list of users.
-
-#### Parameters
-
-Available query parameters.
-
-#### Response
-
-Example response format.
-
-### POST /users
-
-Create a new user.
-
-#### Request Body
-
-Required fields.
-
-#### Response
-
-Example response format.
-
-## Error Handling
-
-### Error Codes
-
-Common error codes and meanings.
-
-### Troubleshooting
-
-How to debug common issues.
-`,
-}
-
-function loadTemplate (name: keyof typeof templates) {
-  markdown.value = templates[name]
-}
 </script>
 
 <template>
-  <div class="playground">
-    <!-- Header -->
-    <header class="playground__header">
-      <h1 class="playground__title">Nuxt Content Outline</h1>
-      <p class="playground__subtitle">Interactive markdown document outline</p>
-    </header>
+  <UApp>
+    <div class="playground">
+      <!-- Header -->
+      <header class="playground__header">
+        <h1 class="playground__title">Nuxt Content Outline</h1>
+        <p class="playground__subtitle">Interactive markdown document outline</p>
+      </header>
 
-    <!-- Toolbar -->
-    <div class="playground__toolbar">
-      <div class="playground__toolbar-group">
-        <span class="playground__toolbar-label">Templates:</span>
-        <button class="playground__btn" @click="loadTemplate('guide')">
-          Guide
-        </button>
-        <button class="playground__btn" @click="loadTemplate('article')">
-          Article
-        </button>
-        <button class="playground__btn" @click="loadTemplate('docs')">
-          API Docs
-        </button>
-      </div>
-
-      <div class="playground__toolbar-group">
-        <label class="playground__btn playground__btn--upload">
-          <input
-            type="file"
-            accept=".md,.markdown,.txt"
-            class="sr-only"
-            @change="handleFileUpload"
+      <!-- Toolbar -->
+      <div class="playground__toolbar">
+        <div class="playground__toolbar-group">
+          <span class="playground__toolbar-label">Documents:</span>
+          <NuxtLink
+            v-for="doc in docs"
+            :key="doc.path"
+            :to="doc.path"
+            class="playground__btn"
+            :class="{ 'playground__btn--active': route.path === doc.path }"
           >
-          Upload .md
-        </label>
-        <button class="playground__btn" @click="copyToClipboard">
-          Copy
-        </button>
-        <button class="playground__btn" @click="downloadMarkdown">
-          Download
-        </button>
+            {{ doc.title || doc.path }}
+          </NuxtLink>
+        </div>
+
+        <div class="playground__toolbar-group">
+          <label class="playground__btn playground__btn--upload">
+            <input
+              type="file"
+              accept=".md,.markdown,.txt"
+              class="sr-only"
+              @change="handleFileUpload"
+            >
+            Upload .md
+          </label>
+          <button class="playground__btn" @click="copyToClipboard">
+            Copy
+          </button>
+          <button class="playground__btn" @click="downloadMarkdown">
+            Download
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- Main content area -->
-    <div class="playground__content">
-      <!-- Outline panel -->
-      <aside class="playground__outline">
-        <EditorOutline
-          v-model="markdown"
-          @scroll-to="handleScrollTo"
-        />
-      </aside>
+      <!-- Main content area -->
+      <div class="playground__content">
+        <!-- Outline panel -->
+        <aside class="playground__outline">
+          <EditorOutline
+            :key="page?.path"
+            v-model="markdown"
+            @scroll-to="handleScrollTo"
+          />
+        </aside>
 
-      <!-- Editor panel -->
-      <main class="playground__editor">
-        <div class="playground__editor-wrapper">
-          <UTextarea
+        <!-- Editor panel -->
+        <main class="playground__editor">
+          <div class="playground__editor-wrapper flex">
+            <!--
+            <UEditor
             v-model="markdown"
             class="playground__textarea"
-            :rows="30"
-            autoresize
-          />
-        </div>
-      </main>
+            content-type="markdown"
+            :key="route.path"
+            />
+            -->
+            <textarea
+              ref="textareaRef"
+              v-model="markdown"
+              class="playground__textarea-el"
+            ></textarea>
+            <!-- Mirror div for scroll calculations -->
+            <textarea
+              ref="mirrorRef"
+              class="playground__mirror"
+              aria-hidden="true"
+            ></textarea>
+          </div>
+        </main>
+      </div>
     </div>
-  </div>
+  </UApp>
 </template>
 
 <style>
@@ -409,16 +331,30 @@ body {
   min-height: 0;
 }
 
-.playground__textarea :deep(textarea) {
+.playground__textarea-el {
   flex: 1;
-  width: 100% !important;
+  width: 100%;
+  padding: 1rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  border: none !important;
-  border-radius: 0 !important;
-  resize: none !important;
-  overflow: auto !important;
+  font-size: 14px;
+  line-height: 22px;
+  border: none;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+.playground__mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  height: 0;
+  box-sizing: border-box; /* Match textarea default */
+  resize: none;
+  /* Ensure it doesn't affect layout but can still be measured if needed */
 }
 
 /* Dark mode */

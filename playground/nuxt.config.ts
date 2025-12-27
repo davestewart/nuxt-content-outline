@@ -11,12 +11,15 @@ export default defineNuxtConfig({
   },
 
   content: {
-    experimental: {
-      nativeSqlite: true,
-    },
+    // Disabling experimental features to stabilize dev build
+    // experimental: {
+    //   nativeSqlite: true,
+    // },
   },
+
+  css: ['~/assets/css/main.css'],
 
   devtools: { enabled: true },
 
-  compatibilityDate: '2025-01-01',
+  compatibilityDate: '2024-11-01',
 })
