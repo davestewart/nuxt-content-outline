@@ -1,6 +1,8 @@
 import type { Root, Content, Heading } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { toMarkdown } from 'mdast-util-to-markdown'
+import { frontmatter } from 'micromark-extension-frontmatter'
+import { frontmatterFromMarkdown, frontmatterToMarkdown } from 'mdast-util-frontmatter'
 import type {
     Section,
     OutlineNode,
@@ -33,7 +35,10 @@ export class MarkdownOutline {
             maxDepth: options.maxDepth ?? 6,
         }
         if (typeof content === 'string') {
-            this.ast = fromMarkdown(content)
+            this.ast = fromMarkdown(content, {
+                extensions: [frontmatter(['yaml', 'toml'])],
+                mdastExtensions: [frontmatterFromMarkdown(['yaml', 'toml'])],
+            })
         }
         else {
             this.ast = content
@@ -400,14 +405,19 @@ export class MarkdownOutline {
     // ============ Sync ============
 
     updateFromMarkdown(markdown: string): void {
-        this.ast = fromMarkdown(markdown)
+        this.ast = fromMarkdown(markdown, {
+            extensions: [frontmatter(['yaml', 'toml'])],
+            mdastExtensions: [frontmatterFromMarkdown(['yaml', 'toml'])],
+        })
         this.assignHeadingIds()
     }
 
     // ============ Export ============
 
     toMarkdown(): string {
-        return toMarkdown(this.ast)
+        return toMarkdown(this.ast, {
+            extensions: [frontmatterToMarkdown(['yaml', 'toml'])],
+        })
     }
 
     toAST(): Root {

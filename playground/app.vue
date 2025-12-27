@@ -67,220 +67,107 @@ function handleFileUpload (event: Event) {
 
 <template>
   <UApp>
-    <div class="playground">
-      <!-- Header -->
-      <header class="playground__header">
-        <h1 class="playground__title">Nuxt Content Outline</h1>
-        <p class="playground__subtitle">Interactive markdown document outline</p>
-      </header>
+    <UDashboardGroup>
+      <UDashboardPanel collapsible resizable :ui="{ root: 'max-w-96 min-w-64', body: 'md:p-4 ps-2' }">
+        <template #header>
+          <UDashboardNavbar title="Nuxt Content Outline" :ui="{ left: 'flex-1' }">
+            <template #right>
+              <UButton
+                icon="i-heroicons-book-open"
+                color="neutral"
+                variant="ghost"
+                to="https://github.com/davestewart/nuxt-content-outline"
+                target="_blank"
+              />
+            </template>
+          </UDashboardNavbar>
+        </template>
 
-      <!-- Toolbar -->
-      <div class="playground__toolbar">
-        <div class="playground__toolbar-group">
-          <span class="playground__toolbar-label">Documents:</span>
-          <NuxtLink
-            v-for="doc in docs"
-            :key="doc.path"
-            :to="doc.path"
-            class="playground__btn"
-            :class="{ 'playground__btn--active': route.path === doc.path }"
-          >
-            {{ doc.title || doc.path }}
-          </NuxtLink>
-        </div>
-
-        <div class="playground__toolbar-group">
-          <label class="playground__btn playground__btn--upload">
-            <input
-              type="file"
-              accept=".md,.markdown,.txt"
-              class="sr-only"
-              @change="handleFileUpload"
-            >
-            Upload .md
-          </label>
-          <button class="playground__btn" @click="copyToClipboard">
-            Copy
-          </button>
-          <button class="playground__btn" @click="downloadMarkdown">
-            Download
-          </button>
-        </div>
-      </div>
-
-      <!-- Main content area -->
-      <div class="playground__content">
-        <!-- Outline panel -->
-        <aside class="playground__outline">
+        <template #body>
           <EditorOutline
             :key="page?.path"
             v-model="markdown"
+            class="h-full"
             @action="handleOutlineAction"
           />
-        </aside>
+        </template>
 
-        <!-- Editor panel -->
-        <main class="playground__editor-container">
+      </UDashboardPanel>
+
+      <UDashboardResizeHandle />
+
+      <UDashboardPanel grow>
+        <UDashboardNavbar>
+          <template #left>
+            <div class="flex items-center gap-2">
+              <UButton
+                v-for="doc in docs"
+                :key="doc.path"
+                :to="doc.path"
+                :variant="route.path === doc.path ? 'solid' : 'ghost'"
+                color="neutral"
+                size="xs"
+                :label="doc.title || doc.path"
+              />
+            </div>
+          </template>
+
+          <template #right>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer">
+                <input
+                  type="file"
+                  accept=".md,.markdown,.txt"
+                  class="sr-only"
+                  @change="handleFileUpload"
+                >
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-heroicons-arrow-up-tray"
+                  size="xs"
+                  label="Upload"
+                  as="span"
+                />
+              </label>
+              
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-clipboard"
+                size="xs"
+                label="Copy"
+                @click="copyToClipboard"
+              />
+              
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-arrow-down-tray"
+                size="xs"
+                label="Download"
+                @click="downloadMarkdown"
+              />
+            </div>
+          </template>
+        </UDashboardNavbar>
+
+        <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
           <MarkdownEditor
             ref="editorRef"
             v-model="markdown"
+            class="h-full"
           />
-        </main>
-      </div>
-    </div>
+        </div>
+      </UDashboardPanel>
+    </UDashboardGroup>
   </UApp>
 </template>
 
 <style>
-/* Global styles */
-* {
-  box-sizing: border-box;
-}
-
 html, body, #__nuxt {
   height: 100%;
   margin: 0;
   overflow: hidden;
-}
-
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: #f3f4f6;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-</style>
-
-<style scoped>
-.playground {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.playground__header {
-  padding: 1.5rem 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.playground__title {
-  margin: 0 0 0.25rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.playground__subtitle {
-  margin: 0;
-  font-size: 0.875rem;
-  opacity: 0.9;
-}
-
-.playground__toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 2rem;
-  background-color: white;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.playground__toolbar-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.playground__toolbar-label {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #6b7280;
-}
-
-.playground__btn {
-  padding: 0.5rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #374151;
-  background-color: white;
-  border: 1px solid #d1d5db;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.playground__btn:hover {
-  background-color: #f9fafb;
-  border-color: #9ca3af;
-}
-
-.playground__btn--upload {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.playground__content {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 1rem;
-  padding: 1rem 2rem;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.playground__outline {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.playground__outline :deep(.editor-outline) {
-  height: 100%;
-}
-
-.playground__editor-container {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  height: 100%;
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #111827;
-  }
-
-  .playground__toolbar {
-    background-color: #1f2937;
-    border-color: #374151;
-  }
-
-  .playground__toolbar-label {
-    color: #9ca3af;
-  }
-
-  .playground__btn {
-    color: #e5e7eb;
-    background-color: #374151;
-    border-color: #4b5563;
-  }
-
-  .playground__btn:hover {
-    background-color: #4b5563;
-    border-color: #6b7280;
-  }
 }
 </style>

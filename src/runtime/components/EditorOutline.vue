@@ -73,11 +73,6 @@ defineExpose({
     tabindex="0"
     @click="focusContainer"
   >
-    <!-- Header -->
-    <div class="editor-outline__header">
-      <h3 class="editor-outline__title">Outline</h3>
-    </div>
-
     <!-- Tree content -->
     <div class="editor-outline__content">
       <EditorOutlineTree
@@ -95,20 +90,7 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Footer with keyboard shortcuts -->
-    <div class="editor-outline__footer">
-      <div class="editor-outline__shortcuts">
-        <span class="editor-outline__shortcut">
-          <kbd>↑↓</kbd> Navigate
-        </span>
-        <span class="editor-outline__shortcut">
-          <kbd>⌘↑↓</kbd> Move
-        </span>
-        <span class="editor-outline__shortcut">
-          <kbd>⌘←→</kbd> Level
-        </span>
-      </div>
-    </div>
+
   </div>
 </template>
 
@@ -117,35 +99,14 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--outline-bg, #ffffff);
-  border: 1px solid var(--outline-border, #e5e7eb);
-  border-radius: 0.5rem;
   overflow: hidden;
-}
-
-.editor-outline:focus {
   outline: none;
-  border-color: var(--outline-focus-border, #3b82f6);
-  box-shadow: 0 0 0 3px var(--outline-focus-ring, rgba(59, 130, 246, 0.2));
-}
-
-.editor-outline__header {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--outline-border, #e5e7eb);
-  background-color: var(--outline-header-bg, #f9fafb);
-}
-
-.editor-outline__title {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--outline-title-color, #374151);
 }
 
 .editor-outline__content {
   flex: 1;
   overflow-y: auto;
-  padding: 0.5rem;
+  padding: 2px;
 }
 
 .editor-outline__empty {
@@ -168,37 +129,7 @@ defineExpose({
   opacity: 0.75;
 }
 
-.editor-outline__footer {
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--outline-border, #e5e7eb);
-  background-color: var(--outline-footer-bg, #f9fafb);
-}
 
-.editor-outline__shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  font-size: 0.625rem;
-  color: var(--outline-shortcut-color, #9ca3af);
-}
-
-.editor-outline__shortcut {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.editor-outline__shortcut kbd {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.25rem;
-  font-family: inherit;
-  font-size: 0.625rem;
-  font-weight: 500;
-  background-color: var(--outline-kbd-bg, #e5e7eb);
-  border-radius: 0.25rem;
-  border: 1px solid var(--outline-kbd-border, #d1d5db);
-}
 
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {

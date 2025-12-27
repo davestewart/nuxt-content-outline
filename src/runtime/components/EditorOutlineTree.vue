@@ -116,7 +116,8 @@ function getNodeClasses (node: OutlineNode) {
 }
 
 .outline-node__content:hover {
-  background-color: var(--outline-hover-bg, rgba(0, 0, 0, 0.05));
+  background-color: var(--ui-bg-elevated, rgba(0, 0, 0, 0.1));
+  /* background-color: var(--outline-hover-bg, rgba(0, 0, 0, 0.05)); */
 }
 
 .outline-node--focused > .outline-node__content {
@@ -145,7 +146,7 @@ function getNodeClasses (node: OutlineNode) {
 }
 
 .outline-node__toggle:hover {
-  background-color: var(--outline-toggle-hover-bg, rgba(0, 0, 0, 0.1));
+  background-color: var(--ui-bg-elevated, rgba(0, 0, 0, 0.1));
 }
 
 .outline-node__toggle-placeholder {
@@ -181,6 +182,11 @@ function getNodeClasses (node: OutlineNode) {
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
   flex-shrink: 0;
+
+  .outline-node--focused > .outline-node__content & {  
+    background-color: var(--ui-bg-inverted, rgba(0, 0, 0, 0.65));
+    color: var(--ui-text-inverted, white);
+  }
 }
 
 /* Dark mode support via CSS variables */
