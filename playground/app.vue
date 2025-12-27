@@ -20,48 +20,16 @@ watch(page, (newPage) => {
   }
 }, { immediate: true })
 
-const textareaRef = ref<HTMLTextAreaElement | null>(null)
-const mirrorRef = ref<HTMLDivElement | null>(null)
+const editorRef = ref<any>(null)
 
-function handleScrollTo (sectionId: string, headingText: string, line?: number) {
-  if (!textareaRef.value || !mirrorRef.value || !line) return
+function handleOutlineAction (event: { type: string, line?: number, id: string }) {
+  // console.log('Outline Action:', event)
 
-  const textarea = textareaRef.value
-  const mirror = mirrorRef.value
-
-  // Copy essential styles to mirror
-  const style = window.getComputedStyle(textarea)
-  // Use clientWidth to match the available content width (excluding scrollbar)
-  mirror.style.width = textarea.clientWidth + 'px'
-  mirror.style.padding = style.padding
-  mirror.style.border = style.border
-  mirror.style.boxSizing = style.boxSizing // Important: match box model
-  mirror.style.font = style.font
-  mirror.style.lineHeight = style.lineHeight
-  mirror.style.whiteSpace = 'pre-wrap'
-  mirror.style.wordWrap = 'break-word'
-  
-  // Get content up to the target line
-  const lines = markdown.value.split('\n')
-  // Take lines before the target line (line - 1 because line is 1-indexed)
-  const contentBefore = lines.slice(0, line - 1).join('\n')
-  
-  // Set content to mirror
-  // We add a specific character to ensure the last line is counted even if empty
-  // But for scroll position we just want the height of everything before
-  mirror.textContent = contentBefore
-
-  // Calculate position
-  // mirror.scrollHeight includes padding-top + content + padding-bottom.
-  // We want to scroll to the top of the *next* line, which starts at (padding-top + content).
-  // So we subtract the padding-bottom of the mirror to align exactly.
-  const paddingBottom = parseFloat(style.paddingBottom) || 0
-  const scrollTop = mirror.scrollHeight - paddingBottom - paddingBottom
-
-  textarea.scrollTo({
-    top: scrollTop,
-    behavior: 'smooth'
-  })
+  if ((event.type === 'select' || event.type === 'move') && event.line) {
+    if (editorRef.value) {
+      editorRef.value.scrollToLine(event.line)
+    }
+  }
 }
 
 async function copyToClipboard () {
@@ -147,33 +115,16 @@ function handleFileUpload (event: Event) {
           <EditorOutline
             :key="page?.path"
             v-model="markdown"
-            @scroll-to="handleScrollTo"
+            @action="handleOutlineAction"
           />
         </aside>
 
         <!-- Editor panel -->
-        <main class="playground__editor">
-          <div class="playground__editor-wrapper flex">
-            <!--
-            <UEditor
+        <main class="playground__editor-container">
+          <MarkdownEditor
+            ref="editorRef"
             v-model="markdown"
-            class="playground__textarea"
-            content-type="markdown"
-            :key="route.path"
-            />
-            -->
-            <textarea
-              ref="textareaRef"
-              v-model="markdown"
-              class="playground__textarea-el"
-            ></textarea>
-            <!-- Mirror div for scroll calculations -->
-            <textarea
-              ref="mirrorRef"
-              class="playground__mirror"
-              aria-hidden="true"
-            ></textarea>
-          </div>
+          />
         </main>
       </div>
     </div>
@@ -299,62 +250,11 @@ body {
   height: 100%;
 }
 
-.playground__editor {
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
+.playground__editor-container {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.playground__editor-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.playground__textarea {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 1em;
-}
-
-.playground__textarea :deep(> div) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.playground__textarea-el {
-  flex: 1;
-  width: 100%;
-  padding: 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 14px;
-  line-height: 22px;
-  border: none;
-  resize: none;
-  outline: none;
-  overflow-y: auto;
-}
-
-.playground__mirror {
-  position: absolute;
-  top: 0;
-  left: 0;
-  visibility: hidden;
-  pointer-events: none;
-  overflow: hidden;
-  height: 0;
-  box-sizing: border-box; /* Match textarea default */
-  resize: none;
-  /* Ensure it doesn't affect layout but can still be measured if needed */
+  height: 100%;
 }
 
 /* Dark mode */
@@ -381,11 +281,6 @@ body {
   .playground__btn:hover {
     background-color: #4b5563;
     border-color: #6b7280;
-  }
-
-  .playground__editor {
-    background-color: #1f2937;
-    border-color: #374151;
   }
 }
 </style>
