@@ -134,5 +134,30 @@ export function generateUniqueSlug(text: string, slugCounts: Map<string, number>
     return `${baseSlug}-${count}`
 }
 
+/**
+ * Types of actions that can be performed on the outline
+ */
+export type OutlineActionType = 'select' | 'move' | 'promote' | 'demote' | 'delete' | 'create'
+
+/**
+ * Unified event structure for outline actions
+ */
+export interface OutlineActionEvent {
+    /** The type of action performed via UI/Keyboard */
+    type: OutlineActionType
+    /** The ID of the node affected */
+    id: string
+    /** The node text (snapshot at time of action) */
+    text: string
+    /** The node depth (snapshot at time of action) */
+    depth: number
+    /** Optional line number for scrolling (present for select) */
+    line?: number
+    /** Optional previous ID (for moves) */
+    targetId?: string
+    /** Optional position (for moves) */
+    position?: MovePosition
+}
+
 
 

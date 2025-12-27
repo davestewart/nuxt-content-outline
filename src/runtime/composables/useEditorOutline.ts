@@ -1,7 +1,7 @@
 import { ref, computed, watch, type Ref } from 'vue'
 import type { Root } from 'mdast'
 import { MarkdownOutline } from '../../core/MarkdownOutline'
-import type { OutlineNode, Section, MovePosition, OutlineUIState } from '../../core/types'
+import type { OutlineNode, Section, MovePosition, OutlineUIState, OutlineActionEvent, OutlineActionType } from '../../core/types'
 
 export interface UseEditorOutlineOptions {
     /** Minimum heading depth (default: 2, ignores H1) */
@@ -12,16 +12,11 @@ export interface UseEditorOutlineOptions {
     debounceMs?: number
     /** Callback when outline changes the markdown */
     onUpdate?: (markdown: string) => void
-    /** Callback to scroll editor to a heading (line is 1-indexed) */
-    onScrollTo?: (sectionId: string, headingText: string, line?: number) => void
-    /** Callback when a section is selected (click or Enter) */
-    onSelect?: (sectionId: string, section: Section) => void
-    /** Callback when a section is moved */
-    onMove?: (sectionId: string, markdown: string) => void
-    /** Callback when a section is deleted */
-    onDelete?: (sectionId: string, markdown: string) => void
-    /** Callback when a section is promoted/demoted */
-    onDepthChange?: (sectionId: string, newDepth: number, markdown: string) => void
+    /** 
+     * Unified callback for all outline actions
+     * @param event The action event details
+     */
+    onAction?: (event: OutlineActionEvent) => void
 }
 
 /**
@@ -36,11 +31,7 @@ export function useEditorOutline(
         maxDepth = 6,
         debounceMs = 300,
         onUpdate,
-        onScrollTo,
-        onSelect,
-        onMove,
-        onDelete,
-        onDepthChange,
+        onAction,
     } = options
 
     // Core outline instance
@@ -92,6 +83,51 @@ export function useEditorOutline(
     }
 
     /**
+     * Helper to emit action events
+     */
+    /**
+     * Helper to refresh internal state from generated markdown and emit updates
+     * This ensures line numbers are recalculated before we emit the action
+     */
+    function refreshAndEmit(actionType: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
+        if (!outline) return
+
+        // 1. Get new markdown
+        const newMarkdown = outline.toMarkdown()
+
+        // 2. Force internal update immediately to refresh AST line numbers
+        // This is crucial because AST manipulations alone don't update line position data
+        outline.updateFromMarkdown(newMarkdown)
+
+        // 3. Update tree UI
+        syncTree()
+
+        // 4. Notify parent (v-model update)
+        onUpdate?.(newMarkdown)
+
+        // 5. Emit action with fresh line numbers
+        emitAction(actionType, id, extra)
+    }
+
+    /**
+     * Helper to emit action events
+     */
+    function emitAction(type: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
+        if (!outline || !onAction) return
+        const node = outline.getNode(id) || { text: '', depth: 0 } // Fallback if deleted
+        const section = outline.getSection(id)
+
+        onAction({
+            type,
+            id,
+            text: node.text,
+            depth: node.depth,
+            line: section?.line,
+            ...extra
+        })
+    }
+
+    /**
      * Sync tree state from outline
      */
     function syncTree() {
@@ -106,9 +142,7 @@ export function useEditorOutline(
         if (!outline) return false
         const result = outline.moveSection(id, targetId, position)
         if (result) {
-            syncTree()
-            emitUpdate()
-            onMove?.(id, outline.toMarkdown())
+            refreshAndEmit('move', id, { targetId, position })
         }
         return result
     }
@@ -117,12 +151,7 @@ export function useEditorOutline(
         if (!outline) return false
         const result = outline.promoteSection(id)
         if (result) {
-            syncTree()
-            emitUpdate()
-            const node = outline.getNode(id)
-            if (node) {
-                onDepthChange?.(id, node.depth, outline.toMarkdown())
-            }
+            refreshAndEmit('promote', id)
         }
         return result
     }
@@ -131,12 +160,7 @@ export function useEditorOutline(
         if (!outline) return false
         const result = outline.demoteSection(id)
         if (result) {
-            syncTree()
-            emitUpdate()
-            const node = outline.getNode(id)
-            if (node) {
-                onDepthChange?.(id, node.depth, outline.toMarkdown())
-            }
+            refreshAndEmit('demote', id)
         }
         return result
     }
@@ -147,11 +171,7 @@ export function useEditorOutline(
     function selectNode(id: string): void {
         if (!outline) return
         setFocus(id)
-        const section = outline.getSection(id)
-        if (section) {
-            onSelect?.(id, section)
-            onScrollTo?.(id, section.text, section.line)
-        }
+        emitAction('select', id)
     }
 
     /**
@@ -254,8 +274,7 @@ export function useEditorOutline(
         if (!outline) return null
         const id = outline.insertSection(targetId, position, headingText, content)
         if (id) {
-            syncTree()
-            emitUpdate()
+            refreshAndEmit('create', id, { targetId, position })
         }
         return id
     }
@@ -280,11 +299,26 @@ export function useEditorOutline(
             }
         }
 
+        // Capture data before delete
+        const node = outline.getNode(id)
+        const depth = node?.depth || 0
+        const text = node?.text || ''
+
         const result = outline.deleteSection(id)
         if (result) {
+            // Standard update flow
+            const newMarkdown = outline.toMarkdown()
+            outline.updateFromMarkdown(newMarkdown)
             syncTree()
-            emitUpdate()
-            onDelete?.(id, outline.toMarkdown())
+            onUpdate?.(newMarkdown)
+
+            // Manual emit since node is gone from outline
+            onAction?.({
+                type: 'delete',
+                id,
+                text,
+                depth,
+            })
         }
         return result
     }
@@ -411,7 +445,7 @@ export function useEditorOutline(
     function scrollToSection(id: string) {
         const section = outline?.getSection(id)
         if (section) {
-            onScrollTo?.(id, section.text)
+            emitAction('select', id)
         }
     }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useEditorOutline, type UseEditorOutlineOptions } from '../composables/useEditorOutline'
+import type { OutlineActionEvent } from '../../core/types'
 import EditorOutlineTree from './EditorOutlineTree.vue'
 
 const props = withDefaults(defineProps<{
@@ -19,8 +20,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   /** Emitted when outline changes the markdown */
   (e: 'update:modelValue', value: string): void
-  /** Emitted when user clicks a heading to scroll */
-  (e: 'scrollTo', sectionId: string, headingText: string, line?: number): void
+  /** Emitted when an action occurs */
+  (e: 'action', event: OutlineActionEvent): void
 }>()
 
 const model = defineModel<string>({ required: true })
@@ -35,8 +36,8 @@ const outline = useEditorOutline(model, {
   onUpdate: (markdown: string) => {
     model.value = markdown
   },
-  onScrollTo: (sectionId: string, headingText: string, line?: number) => {
-    emit('scrollTo', sectionId, headingText, line)
+  onAction: (event: OutlineActionEvent) => {
+    emit('action', event)
   },
 })
 
