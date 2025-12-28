@@ -3,11 +3,12 @@ import { ref, watch } from 'vue'
 import { useEditorStore } from './stores/editor'
 import { useDocumentsStore } from './stores/documents'
 import DocumentSelector from './components/DocumentSelector.vue'
+import MarkdownEditor from '~/components/MarkdownEditor.vue'
 
 const editorStore = useEditorStore()
 const documentsStore = useDocumentsStore()
 
-const editorRef = ref<any>(null)
+const editorRef = ref<typeof MarkdownEditor>()
 
 // 1. Initial Load (SSR Await)
 // This ensures content is loaded before hydration completes to avoid mismatch.
@@ -97,15 +98,17 @@ function handleFileUpload(event: Event) {
                 <UButton
                   icon="i-heroicons-arrow-uturn-left"
                   variant="ghost"
-                  color="gray"
+                  color="secondary"
                   :disabled="!editorStore.canUndo"
+                  :title="editorStore.canUndo ? `Undo (${editorStore.undos})` : 'Nothing to undo'"
                   @click="editorStore.undo"
                 />
                 <UButton
                   icon="i-heroicons-arrow-uturn-right"
                   variant="ghost"
-                  color="gray"
+                  color="secondary"
                   :disabled="!editorStore.canRedo"
+                  :title="editorStore.canRedo ? `Redo (${editorStore.redos})` : 'Nothing to redo'"
                   @click="editorStore.redo"
                 />
               </div>

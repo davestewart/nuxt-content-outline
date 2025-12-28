@@ -7,31 +7,49 @@ export const useEditorStore = defineStore('editor', () => {
   const markdown = ref('')
 
   // History management
-  // We export the whole history object or specific methods?
-  // Let's keep it simple and expose what app.vue needs.
-  const history = useDebouncedRefHistory(markdown, { deep: true, debounce: 1000 })
+  const history = useDebouncedRefHistory(markdown, {
+    debounce: 1000,
+    capacity: 100,
+  })
 
-  const { undo, redo, canUndo, canRedo, clear } = history
+  const { undo: _undo, redo, canRedo, clear, commit } = history
 
   /**
-   * Loads new content into the editor and resets the undo history.
-   * This ensures you can't undo back into the previous document.
+   * Prevent undoing to an empty state after loading content
    */
-  function loadContent(newContent: string) {
+  const undos = computed(() => {
+    return history.undoStack.value.length - 1
+  })
+
+  const redos = computed(() => {
+    return history.redoStack.value.length
+  })
+
+  const canUndo = computed(() => {
+    return undos.value > 0
+  })
+
+  function undo () {
+    if (canUndo.value) {
+      _undo()
+    }
+  }
+
+  function loadContent (newContent: string) {
     markdown.value = newContent
-    // We need to wait for the watcher/ref to update?
-    // useDebouncedRefHistory usually watches the ref.
-    // If we clear immediately after setting, it should set the "initial" state to this new content.
     clear()
+    commit()
   }
 
   return {
     markdown,
     undo,
     redo,
-    canUndo,
+    undos,
+    redos,
     canRedo,
+    canUndo,
     loadContent,
-    history, // Expose full object if needed later
+    history,
   }
 })
