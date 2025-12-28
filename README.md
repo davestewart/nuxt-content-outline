@@ -1,12 +1,3 @@
-<!--
-Get your module up and running quickly.
-
-Find and replace all on all files (CMD+SHIFT+F):
-- Name: Nuxt Content Outline
-- Package name: nuxt-content-outline
-- Description: My new Nuxt module
--->
-
 # Nuxt Content Outline
 
 [![npm version][npm-version-src]][npm-version-href]
@@ -14,35 +5,131 @@ Find and replace all on all files (CMD+SHIFT+F):
 [![License][license-src]][license-href]
 [![Nuxt][nuxt-src]][nuxt-href]
 
-My new Nuxt module for doing amazing things.
+> Edit and organise markdown files via an outline view component
 
+![screenshot](screenshot.png)
+
+<!--
 - [✨ &nbsp;Release Notes](/CHANGELOG.md)
-<!-- - [🏀 Online playground](https://stackblitz.com/github/davestewart/nuxt-content-outline?file=playground%2Fapp.vue) -->
-<!-- - [📖 &nbsp;Documentation](https://example.com) -->
+- [🏀 Online playground](https://stackblitz.com/github/davestewart/nuxt-content-outline?file=playground%2Fapp.vue)
+-->
 
-## Features
+## Instructions
 
-<!-- Highlight some of the features your module provide here -->
-- ⛰ &nbsp;Foo
-- 🚠 &nbsp;Bar
-- 🌲 &nbsp;Baz
+### Installation
 
-## Quick Setup
-
-Install the module to your Nuxt application with one command:
+Install and add the module to your Nuxt project:
 
 ```bash
-npx nuxi module add nuxt-content-outline
+nuxi module add nuxt-content-outline
 ```
 
-That's it! You can now use Nuxt Content Outline in your Nuxt app ✨
+### Configuration
 
+Optionally configure the module in `nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['nuxt-content-outline'],
+  contentOutline: {
+    // Module options
+  }
+})
+```
+
+## Usage
+
+Add the module to a page where you're editing markdown content.
+
+```vue
+<template>
+  <ContentOutline
+    v-model="markdown"
+    @action="onOutlineAction"
+  />
+  <textarea v-model="markdown" ... />
+</template>
+
+<script>
+// outline and markdown editor share the same content
+const markdown = ref('')
+
+// handle events from the outline
+function onOutlineAction({ type, line }) {
+  if (type === 'select') {
+    // Move cursor to line
+  }
+}
+</script>
+```
+
+In the example above, the `ContentOutline` component is bound to a `markdown` variable using `v-model`. You can replace the `textarea` with any markdown editor of your choice.
+
+The `markdown` value is expected to be a string containing the full markdown content.
+
+### Events
+
+To handle user interactions, listen for the `action` event emitted by the `ContentOutline` component.
+
+```vue
+<ContentOutline @action="onOutlineAction" />
+```
+
+The `action` event provides a payload with the following structure:
+```ts
+{
+  type: 'select', // Type of action
+  line: number    // Line number of the selected section
+}
+```
+
+Event types are:
+
+- `select`: Emitted when a section is selected
+- `move`: Emitted when a section is moved up
+- `promote`: Emitted when a heading or section is promoted
+- `demote`: Emitted when a heading or section is demoted
+- `delete`: Emitted when a section is deleted
+
+### Undo and redo
+
+The outline component does not provide any undo or redo functionality. You should implement this yourself in your editor component, and the outline will update when the content changes.
+
+## Keyboard shortcuts
+
+Navigation:
+
+- `Up`: Move selection up
+- `Down`: Move selection down
+- `Enter` / `Click`: Emits `select` event
+
+Manipulation:
+
+- `Cmd+Up`: Move section up
+- `Cmd+Down`: Move section down
+
+Heading adjustment:
+
+- `Cmd+Left`: Promote heading
+- `Cmd+Right`: Demote heading
+- `Cmd+Shift+Left`: Promote heading and subheadings
+- `Cmd+Shift+Right`: Demote heading and subheadings
+
+Clipboard:
+
+- `Cmd+X`: Cut section
+- `Cmd+V`: Paste section
+- `Escape`: Cancel cut
+
+Deletion:
+
+- `Delete` / `Backspace`: Delete section
 
 ## Contribution
 
 <details>
   <summary>Local development</summary>
-  
+
   ```bash
   # Install dependencies
   npm install

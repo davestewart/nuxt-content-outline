@@ -1,7 +1,7 @@
 {
   "name": "nuxt-content-outline",
-  "version": "1.0.0",
-  "description": "My new Nuxt module",
+  "version": "0.1.0",
+  "description": "Outline component for editing and reorganising markdown files",
   "repository": "davestewart/nuxt-content-outline",
   "license": "MIT",
   "type": "module",
