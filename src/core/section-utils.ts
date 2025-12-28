@@ -5,7 +5,7 @@ import { extractText, generateUniqueSlug } from './types'
 /**
  * Check if a node is a heading
  */
-export function isHeading(node: Content | undefined): node is HeadingWithId {
+export function isHeading (node: Content | undefined): node is HeadingWithId {
   return node?.type === 'heading'
 }
 
@@ -15,7 +15,7 @@ export function isHeading(node: Content | undefined): node is HeadingWithId {
  * The section boundaries track where this section ends in the tree,
  * but content only includes non-heading nodes between this heading and the next.
  */
-export function findSections(ast: Root, minDepth = 2): Section[] {
+export function findSections (ast: Root, minDepth = 2): Section[] {
   const sections: Section[] = []
   const children = ast.children
   const slugCounts = new Map<string, number>()
@@ -71,7 +71,7 @@ export function findSections(ast: Root, minDepth = 2): Section[] {
  * Build a nested tree structure from flat sections list.
  * Uses a stack-based approach to maintain parent hierarchy.
  */
-export function buildOutlineTree(sections: Section[]): OutlineNode[] {
+export function buildOutlineTree (sections: Section[]): OutlineNode[] {
   const root: OutlineNode[] = []
   const stack: { node: OutlineNode, depth: number }[] = []
 
@@ -108,10 +108,10 @@ export function buildOutlineTree(sections: Section[]): OutlineNode[] {
 /**
  * Flatten an outline tree back to ordered sections
  */
-export function flattenTree(tree: OutlineNode[]): Section[] {
+export function flattenTree (tree: OutlineNode[]): Section[] {
   const result: Section[] = []
 
-  function visit(nodes: OutlineNode[]) {
+  function visit (nodes: OutlineNode[]) {
     for (const node of nodes) {
       result.push(node.section)
       visit(node.children)
@@ -125,7 +125,7 @@ export function flattenTree(tree: OutlineNode[]): Section[] {
 /**
  * Find a node by ID in the tree
  */
-export function findNodeById(tree: OutlineNode[], id: string): OutlineNode | null {
+export function findNodeById (tree: OutlineNode[], id: string): OutlineNode | null {
   for (const node of tree) {
     if (node.id === id) return node
     const found = findNodeById(node.children, id)
@@ -137,7 +137,7 @@ export function findNodeById(tree: OutlineNode[], id: string): OutlineNode | nul
 /**
  * Find the parent of a node by ID
  */
-export function findParentOfNode(
+export function findParentOfNode (
   tree: OutlineNode[],
   id: string,
   parent: OutlineNode | null = null,
@@ -156,7 +156,7 @@ export function findParentOfNode(
 /**
  * Remove a node from the tree by ID
  */
-export function removeNodeById(tree: OutlineNode[], id: string): OutlineNode | null {
+export function removeNodeById (tree: OutlineNode[], id: string): OutlineNode | null {
   for (let i = 0; i < tree.length; i++) {
     const node = tree[i]!
     if (node.id === id) {
@@ -171,7 +171,7 @@ export function removeNodeById(tree: OutlineNode[], id: string): OutlineNode | n
 /**
  * Get the sibling list that contains a node
  */
-export function getSiblingList(tree: OutlineNode[], id: string): OutlineNode[] | null {
+export function getSiblingList (tree: OutlineNode[], id: string): OutlineNode[] | null {
   for (const node of tree) {
     if (node.id === id) return tree
     const found = getSiblingList(node.children, id)
@@ -185,7 +185,7 @@ export function getSiblingList(tree: OutlineNode[], id: string): OutlineNode[] |
  * Important: We need to track content that appears before any tracked sections (H1, frontmatter, etc.)
  * This is stored separately and prepended to the output.
  */
-export function rebuildAstChildren(tree: OutlineNode[], originalAst: Root, minDepth = 2): Content[] {
+export function rebuildAstChildren (tree: OutlineNode[], originalAst: Root, minDepth = 2): Content[] {
   const sections = flattenTree(tree)
   const children: Content[] = []
 

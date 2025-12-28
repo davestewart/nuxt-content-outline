@@ -95,7 +95,7 @@ export interface OutlineUIState {
 /**
  * Extract text content from phrasing content nodes
  */
-export function extractText(children: PhrasingContent[]): string {
+export function extractText (children: PhrasingContent[]): string {
   return children
     .map((child) => {
       if (child.type === 'text') return child.value
@@ -109,7 +109,7 @@ export function extractText(children: PhrasingContent[]): string {
  * Convert text to a GitHub-style slug
  * Examples: "Hello World" -> "hello-world", "API Response" -> "api-response"
  */
-export function slugify(text: string): string {
+export function slugify (text: string): string {
   return text
     .toLowerCase()
     .trim()
@@ -123,7 +123,7 @@ export function slugify(text: string): string {
  * Generate a unique slug for a heading, handling duplicates GitHub-style
  * Uses the slugCounts map to track occurrences and append -1, -2, etc.
  */
-export function generateUniqueSlug(text: string, slugCounts: Map<string, number>): string {
+export function generateUniqueSlug (text: string, slugCounts: Map<string, number>): string {
   const baseSlug = slugify(text)
   const count = slugCounts.get(baseSlug) ?? 0
   slugCounts.set(baseSlug, count + 1)

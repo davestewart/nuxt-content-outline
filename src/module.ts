@@ -18,7 +18,7 @@ export default defineNuxtModule<ModuleOptions>({
     minDepth: 2,
     maxDepth: 6,
   },
-  setup(_options, _nuxt) {
+  setup (_options, _nuxt) {
     const resolver = createResolver(import.meta.url)
 
     // Register components for auto-import

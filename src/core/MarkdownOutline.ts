@@ -15,7 +15,7 @@ import { extractText, generateUniqueSlug } from './types'
 /**
  * Check if a node is a heading
  */
-function isHeading(node: Content): node is HeadingWithId {
+function isHeading (node: Content): node is HeadingWithId {
   return node.type === 'heading'
 }
 
@@ -29,7 +29,7 @@ export class MarkdownOutline {
   private options: Required<MarkdownOutlineOptions>
   private slugCounts: Map<string, number> = new Map()
 
-  constructor(content: string | Root, options: MarkdownOutlineOptions = {}) {
+  constructor (content: string | Root, options: MarkdownOutlineOptions = {}) {
     this.options = {
       minDepth: options.minDepth ?? 2,
       maxDepth: options.maxDepth ?? 6,
@@ -49,7 +49,7 @@ export class MarkdownOutline {
   /**
    * Update outline from an AST
    */
-  updateFromAST(ast: Root): void {
+  updateFromAST (ast: Root): void {
     this.ast = ast
     this.assignHeadingIds()
   }
@@ -57,7 +57,7 @@ export class MarkdownOutline {
   /**
    * Assign GitHub-style slug IDs to all headings
    */
-  private assignHeadingIds(): void {
+  private assignHeadingIds (): void {
     this.slugCounts.clear()
     for (const node of this.ast.children) {
       if (isHeading(node) && node.depth >= this.options.minDepth) {
@@ -72,7 +72,7 @@ export class MarkdownOutline {
    * Find the start/end indices for a section.
    * A section = heading + all content until next heading of equal/higher level.
    */
-  private findSectionRange(headingIndex: number): { start: number, end: number } {
+  private findSectionRange (headingIndex: number): { start: number, end: number } {
     const children = this.ast.children
     const heading = children[headingIndex]
 
@@ -98,7 +98,7 @@ export class MarkdownOutline {
   /**
    * Find heading index by ID
    */
-  private findHeadingIndexById(id: string): number {
+  private findHeadingIndexById (id: string): number {
     return this.ast.children.findIndex(
       node => isHeading(node) && node.data?.id === id,
     )
@@ -107,7 +107,7 @@ export class MarkdownOutline {
   /**
    * Get all sections (for building outline tree)
    */
-  private getSections(): Section[] {
+  private getSections (): Section[] {
     const sections: Section[] = []
     const children = this.ast.children
 
@@ -147,7 +147,7 @@ export class MarkdownOutline {
   /**
    * Build nested tree from flat sections
    */
-  private buildTree(sections: Section[]): OutlineNode[] {
+  private buildTree (sections: Section[]): OutlineNode[] {
     const root: OutlineNode[] = []
     const stack: { node: OutlineNode, depth: number }[] = []
 
@@ -182,7 +182,7 @@ export class MarkdownOutline {
   /**
    * Move a section to a new position relative to a target
    */
-  moveSection(id: string, targetId: string, position: MovePosition): boolean {
+  moveSection (id: string, targetId: string, position: MovePosition): boolean {
     if (id === targetId) return false
 
     const sourceIdx = this.findHeadingIndexById(id)
@@ -249,7 +249,7 @@ export class MarkdownOutline {
   /**
    * Promote a section (decrease depth)
    */
-  promoteSection(id: string): boolean {
+  promoteSection (id: string): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -265,7 +265,7 @@ export class MarkdownOutline {
   /**
    * Demote a section (increase depth)
    */
-  demoteSection(id: string): boolean {
+  demoteSection (id: string): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -281,7 +281,7 @@ export class MarkdownOutline {
   /**
    * Promote a section and all its descendants (decrease depth)
    */
-  promoteSectionTree(id: string): boolean {
+  promoteSectionTree (id: string): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -313,7 +313,7 @@ export class MarkdownOutline {
   /**
    * Demote a section and all its descendants (increase depth)
    */
-  demoteSectionTree(id: string): boolean {
+  demoteSectionTree (id: string): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -344,7 +344,7 @@ export class MarkdownOutline {
   /**
    * Insert a new section
    */
-  insertSection(
+  insertSection (
     targetId: string,
     position: MovePosition,
     headingText: string,
@@ -399,7 +399,7 @@ export class MarkdownOutline {
   /**
    * Delete a section
    */
-  deleteSection(id: string): boolean {
+  deleteSection (id: string): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -412,7 +412,7 @@ export class MarkdownOutline {
   /**
    * Update heading text
    */
-  updateHeading(id: string, text: string, depth?: number): boolean {
+  updateHeading (id: string, text: string, depth?: number): boolean {
     const idx = this.findHeadingIndexById(id)
     if (idx === -1) return false
 
@@ -433,15 +433,15 @@ export class MarkdownOutline {
 
   // ============ Queries ============
 
-  getSection(id: string): Section | null {
+  getSection (id: string): Section | null {
     return this.getSections().find(s => s.id === id) ?? null
   }
 
-  getOutline(): OutlineNode[] {
+  getOutline (): OutlineNode[] {
     return this.buildTree(this.getSections())
   }
 
-  getNode(id: string): OutlineNode | null {
+  getNode (id: string): OutlineNode | null {
     const findNode = (nodes: OutlineNode[]): OutlineNode | null => {
       for (const node of nodes) {
         if (node.id === id) return node
@@ -453,17 +453,17 @@ export class MarkdownOutline {
     return findNode(this.getOutline())
   }
 
-  findSection(predicate: (section: Section) => boolean): Section | null {
+  findSection (predicate: (section: Section) => boolean): Section | null {
     return this.getSections().find(predicate) ?? null
   }
 
-  findSections(predicate: (section: Section) => boolean): Section[] {
+  findSections (predicate: (section: Section) => boolean): Section[] {
     return this.getSections().filter(predicate)
   }
 
   // ============ Sync ============
 
-  updateFromMarkdown(markdown: string): void {
+  updateFromMarkdown (markdown: string): void {
     this.ast = fromMarkdown(markdown, {
       extensions: [frontmatter(['yaml', 'toml'])],
       mdastExtensions: [frontmatterFromMarkdown(['yaml', 'toml'])],
@@ -473,13 +473,13 @@ export class MarkdownOutline {
 
   // ============ Export ============
 
-  toMarkdown(): string {
+  toMarkdown (): string {
     return toMarkdown(this.ast, {
       extensions: [frontmatterToMarkdown(['yaml', 'toml'])],
     })
   }
 
-  toAST(): Root {
+  toAST (): Root {
     return this.ast
   }
 }

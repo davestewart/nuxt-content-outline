@@ -22,7 +22,7 @@ export interface UseEditorOutlineOptions {
 /**
  * Composable for managing EditorOutline state and interactions
  */
-export function useEditorOutline(
+export function useEditorOutline (
   markdown: Ref<string | Root>,
   options: UseEditorOutlineOptions = {},
 ) {
@@ -53,7 +53,7 @@ export function useEditorOutline(
   /**
    * Initialize or rebuild outline from markdown
    */
-  function initialize() {
+  function initialize () {
     outline = new MarkdownOutline(markdown.value, { minDepth, maxDepth })
     tree.value = outline.getOutline()
 
@@ -64,7 +64,7 @@ export function useEditorOutline(
   /**
    * Set all nodes to expanded by default
    */
-  function initializeExpandedState(nodes: OutlineNode[]) {
+  function initializeExpandedState (nodes: OutlineNode[]) {
     for (const node of nodes) {
       if (!uiState.value.expanded.has(node.id)) {
         uiState.value.expanded.set(node.id, true)
@@ -76,7 +76,7 @@ export function useEditorOutline(
   /**
    * Emit updated markdown
    */
-  function emitUpdate() {
+  function emitUpdate () {
     if (!outline) return
     const newMarkdown = outline.toMarkdown()
     onUpdate?.(newMarkdown)
@@ -89,7 +89,7 @@ export function useEditorOutline(
    * Helper to refresh internal state from generated markdown and emit updates
    * This ensures line numbers are recalculated before we emit the action
    */
-  function refreshAndEmit(actionType: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
+  function refreshAndEmit (actionType: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
     if (!outline) return
 
     // 1. Get new markdown
@@ -112,7 +112,7 @@ export function useEditorOutline(
   /**
    * Helper to emit action events
    */
-  function emitAction(type: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
+  function emitAction (type: OutlineActionType, id: string, extra: Partial<OutlineActionEvent> = {}) {
     if (!outline || !onAction) return
     const node = outline.getNode(id) || { text: '', depth: 0 } // Fallback if deleted
     const section = outline.getSection(id)
@@ -130,7 +130,7 @@ export function useEditorOutline(
   /**
    * Sync tree state from outline
    */
-  function syncTree() {
+  function syncTree () {
     if (!outline) return
     tree.value = outline.getOutline()
     initializeExpandedState(tree.value)
@@ -138,7 +138,7 @@ export function useEditorOutline(
 
   // ============ Movement ============
 
-  function moveSection(id: string, targetId: string, position: MovePosition): boolean {
+  function moveSection (id: string, targetId: string, position: MovePosition): boolean {
     if (!outline) return false
     const result = outline.moveSection(id, targetId, position)
     if (result) {
@@ -147,7 +147,7 @@ export function useEditorOutline(
     return result
   }
 
-  function promoteSection(id: string): boolean {
+  function promoteSection (id: string): boolean {
     if (!outline) return false
     const result = outline.promoteSection(id)
     if (result) {
@@ -156,7 +156,7 @@ export function useEditorOutline(
     return result
   }
 
-  function demoteSection(id: string): boolean {
+  function demoteSection (id: string): boolean {
     if (!outline) return false
     const result = outline.demoteSection(id)
     if (result) {
@@ -165,7 +165,7 @@ export function useEditorOutline(
     return result
   }
 
-  function promoteSectionTree(id: string): boolean {
+  function promoteSectionTree (id: string): boolean {
     if (!outline) return false
     const result = outline.promoteSectionTree(id)
     if (result) {
@@ -174,7 +174,7 @@ export function useEditorOutline(
     return result
   }
 
-  function demoteSectionTree(id: string): boolean {
+  function demoteSectionTree (id: string): boolean {
     if (!outline) return false
     const result = outline.demoteSectionTree(id)
     if (result) {
@@ -186,7 +186,7 @@ export function useEditorOutline(
   /**
    * Select a node (triggers onSelect callback - for click/Enter only)
    */
-  function selectNode(id: string): void {
+  function selectNode (id: string): void {
     if (!outline) return
     setFocus(id)
     emitAction('select', id)
@@ -195,7 +195,7 @@ export function useEditorOutline(
   /**
    * Find the sibling list and index for a node by its ID
    */
-  function findNodeContext(nodes: OutlineNode[], id: string, parent: OutlineNode | null = null): {
+  function findNodeContext (nodes: OutlineNode[], id: string, parent: OutlineNode | null = null): {
     siblings: OutlineNode[]
     index: number
     parent: OutlineNode | null
@@ -216,7 +216,7 @@ export function useEditorOutline(
   /**
    * Move focused node up among its siblings, or to previous parent if at first position
    */
-  function moveFocusedUp(): boolean {
+  function moveFocusedUp (): boolean {
     const focusedId = uiState.value.focusedId
     if (!focusedId || !outline) return false
 
@@ -250,7 +250,7 @@ export function useEditorOutline(
   /**
    * Move focused node down among its siblings, or to next parent if at last position
    */
-  function moveFocusedDown(): boolean {
+  function moveFocusedDown (): boolean {
     const focusedId = uiState.value.focusedId
     if (!focusedId || !outline) return false
 
@@ -283,7 +283,7 @@ export function useEditorOutline(
 
   // ============ CRUD ============
 
-  function insertSection(
+  function insertSection (
     targetId: string,
     position: MovePosition,
     headingText: string,
@@ -297,7 +297,7 @@ export function useEditorOutline(
     return id
   }
 
-  function deleteSection(id: string): boolean {
+  function deleteSection (id: string): boolean {
     if (!outline) return false
 
     // If deleting focused node, move focus to next or previous
@@ -341,7 +341,7 @@ export function useEditorOutline(
     return result
   }
 
-  function updateHeading(id: string, text: string, depth?: number): boolean {
+  function updateHeading (id: string, text: string, depth?: number): boolean {
     if (!outline) return false
     const result = outline.updateHeading(id, text, depth)
     if (result) {
@@ -353,21 +353,21 @@ export function useEditorOutline(
 
   // ============ Queries ============
 
-  function getSection(id: string): Section | null {
+  function getSection (id: string): Section | null {
     return outline?.getSection(id) ?? null
   }
 
-  function getNode(id: string): OutlineNode | null {
+  function getNode (id: string): OutlineNode | null {
     return outline?.getNode(id) ?? null
   }
 
   // ============ UI State ============
 
-  function setFocus(id: string | null) {
+  function setFocus (id: string | null) {
     uiState.value.focusedId = id
   }
 
-  function focusNext() {
+  function focusNext () {
     const flatNodes = flattenNodes(tree.value)
     if (flatNodes.length === 0) return
 
@@ -384,7 +384,7 @@ export function useEditorOutline(
     }
   }
 
-  function focusPrev() {
+  function focusPrev () {
     const flatNodes = flattenNodes(tree.value)
     if (flatNodes.length === 0) return
 
@@ -401,34 +401,34 @@ export function useEditorOutline(
     }
   }
 
-  function toggleExpanded(id: string) {
+  function toggleExpanded (id: string) {
     const current = uiState.value.expanded.get(id) ?? true
     uiState.value.expanded.set(id, !current)
   }
 
-  function isExpanded(id: string): boolean {
+  function isExpanded (id: string): boolean {
     return uiState.value.expanded.get(id) ?? true
   }
 
-  function expandNode(id: string) {
+  function expandNode (id: string) {
     uiState.value.expanded.set(id, true)
   }
 
-  function collapseNode(id: string) {
+  function collapseNode (id: string) {
     uiState.value.expanded.set(id, false)
   }
 
   // ============ Cut/Paste ============
 
-  function cutNode(id: string) {
+  function cutNode (id: string) {
     uiState.value.cutId = id
   }
 
-  function cancelCut() {
+  function cancelCut () {
     uiState.value.cutId = null
   }
 
-  function pasteNode(targetId: string): boolean {
+  function pasteNode (targetId: string): boolean {
     const cutId = uiState.value.cutId
     if (!cutId || !outline) return false
 
@@ -460,7 +460,7 @@ export function useEditorOutline(
 
   // ============ Scroll Integration ============
 
-  function scrollToSection(id: string) {
+  function scrollToSection (id: string) {
     const section = outline?.getSection(id)
     if (section) {
       emitAction('select', id)
@@ -469,7 +469,7 @@ export function useEditorOutline(
 
   // ============ Helpers ============
 
-  function flattenNodes(nodes: OutlineNode[]): OutlineNode[] {
+  function flattenNodes (nodes: OutlineNode[]): OutlineNode[] {
     const result: OutlineNode[] = []
     for (const node of nodes) {
       result.push(node)
@@ -482,7 +482,7 @@ export function useEditorOutline(
 
   // ============ Keyboard Handling ============
 
-  function handleKeyDown(event: KeyboardEvent): boolean {
+  function handleKeyDown (event: KeyboardEvent): boolean {
     const focusedId = uiState.value.focusedId
     const isMeta = event.metaKey || event.ctrlKey
 

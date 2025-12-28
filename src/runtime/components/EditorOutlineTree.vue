@@ -10,17 +10,17 @@ const props = defineProps<{
 
 const depth = props.depth ?? 0
 
-function handleNodeClick(node: OutlineNode, event: MouseEvent) {
+function handleNodeClick (node: OutlineNode, event: MouseEvent) {
   event.stopPropagation()
   props.outline.selectNode(node.id)
 }
 
-function handleToggle(node: OutlineNode, event: MouseEvent) {
+function handleToggle (node: OutlineNode, event: MouseEvent) {
   event.stopPropagation()
   props.outline.toggleExpanded(node.id)
 }
 
-function getNodeClasses(node: OutlineNode) {
+function getNodeClasses (node: OutlineNode) {
   const isFocused = props.outline.focusedId.value === node.id
   const isCut = props.outline.cutId.value === node.id
 

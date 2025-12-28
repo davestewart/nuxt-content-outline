@@ -12,7 +12,7 @@ const editorStore = useEditorStore()
 const selectedMenuItem = ref<typeof documentsStore.menuOptions[0] | undefined>(undefined)
 
 // Handle Menu Selection
-function onSelectChange(item: typeof documentsStore.menuOptions[0]) {
+function onSelectChange (item: typeof documentsStore.menuOptions[0]) {
   if (!item) return
   router.push(item.url)
 }
@@ -21,7 +21,7 @@ function onSelectChange(item: typeof documentsStore.menuOptions[0]) {
 const currentLoadedDocId = ref<string>('')
 
 // Helper: Resolve Route to Content
-async function resolveRoute(path: string) {
+async function resolveRoute (path: string) {
   let type: 'content' | 'local' | null = null
   let id = ''
 
@@ -70,12 +70,12 @@ async function resolveRoute(path: string) {
 await resolveRoute(route.path)
 
 // CRUD
-async function createNewDoc() {
+async function createNewDoc () {
   const id = documentsStore.createLocalDoc()
   await router.push(`/local/${id}`)
 }
 
-function deleteCurrentDoc() {
+function deleteCurrentDoc () {
   const id = currentLoadedDocId.value
   if (id && !id.startsWith('/')) {
     documentsStore.deleteLocalDoc(id)

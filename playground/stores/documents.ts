@@ -1,7 +1,7 @@
 import { defineStore, skipHydrate } from 'pinia'
-import { computed, watch, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { useAsyncData, queryCollection, useRouter, useRoute } from '#imports'
+import { queryCollection, useAsyncData, useRoute, useRouter } from '#imports'
 import { useEditorStore } from './editor'
 
 export interface LocalDoc {
@@ -52,7 +52,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   // --- Actions ---
 
   // CRUD for Local Docs
-  function createLocalDoc(): string {
+  function createLocalDoc (): string {
     const id = Math.random().toString(36).substring(2, 9)
     const title = 'New Document'
     const body = `# ${title}\n\n## Introduction\n\nStart typing here...`
@@ -61,11 +61,11 @@ export const useDocumentsStore = defineStore('documents', () => {
     return id
   }
 
-  function deleteLocalDoc(id: string) {
+  function deleteLocalDoc (id: string) {
     localDocs.value = localDocs.value.filter(d => d.id !== id)
   }
 
-  function updateLocalDoc(id: string, newBody: string, newTitle?: string) {
+  function updateLocalDoc (id: string, newBody: string, newTitle?: string) {
     const idx = localDocs.value.findIndex(d => d.id === id)
     if (idx !== -1) {
       const doc = localDocs.value[idx]
@@ -84,7 +84,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   }
 
   // content resolution
-  async function resolveContent(type: 'local' | 'content', id: string) {
+  async function resolveContent (type: 'local' | 'content', id: string) {
     // 1. Local Doc
     if (type === 'local') {
       const doc = localDocs.value.find(d => d.id === id)
@@ -136,7 +136,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   const route = useRoute()
 
   // Action: Load content based on route path
-  async function loadFromRoute(path?: string) {
+  async function loadFromRoute (path?: string) {
     const targetPath = path || route.path
     let type: 'content' | 'local' | null = null
     let id = ''

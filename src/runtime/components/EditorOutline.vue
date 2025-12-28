@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useEditorOutline, type UseEditorOutlineOptions } from '../composables/useEditorOutline'
+import { useEditorOutline } from '../composables/useEditorOutline'
 import type { OutlineActionEvent } from '../../core/types'
 import EditorOutlineTree from './EditorOutlineTree.vue'
 
@@ -42,12 +42,12 @@ const outline = useEditorOutline(model, {
 })
 
 // Handle keyboard events
-function onKeyDown(event: KeyboardEvent) {
+function onKeyDown (event: KeyboardEvent) {
   outline.handleKeyDown(event)
 }
 
 // Focus container for keyboard events
-function focusContainer() {
+function focusContainer () {
   containerRef.value?.focus()
 }
 

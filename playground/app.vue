@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useEditorStore } from './stores/editor'
 import { useDocumentsStore } from './stores/documents'
 import DocumentSelector from './components/DocumentSelector.vue'
@@ -15,20 +15,20 @@ const editorRef = ref<typeof MarkdownEditor>()
 await documentsStore.loadFromRoute()
 
 // --- Editor Helpers ---
-function handleOutlineAction(event: { type: string, line?: number, id: string }) {
+function handleOutlineAction (event: { type: string, line?: number, id: string }) {
   if ((event.type === 'select' || event.type === 'move') && event.line) {
     editorRef.value?.scrollToLine(event.line)
   }
 }
 
-async function copyToClipboard() {
+async function copyToClipboard () {
   try {
     await navigator.clipboard.writeText(editorStore.markdown)
   }
   catch (err) { console.error(err) }
 }
 
-function downloadMarkdown() {
+function downloadMarkdown () {
   const blob = new Blob([editorStore.markdown], { type: 'text/markdown' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -38,7 +38,7 @@ function downloadMarkdown() {
   URL.revokeObjectURL(url)
 }
 
-function handleFileUpload(event: Event) {
+function handleFileUpload (event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
   if (!file) return
