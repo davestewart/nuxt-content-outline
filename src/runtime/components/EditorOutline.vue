@@ -42,12 +42,12 @@ const outline = useEditorOutline(model, {
 })
 
 // Handle keyboard events
-function onKeyDown (event: KeyboardEvent) {
+function onKeyDown(event: KeyboardEvent) {
   outline.handleKeyDown(event)
 }
 
 // Focus container for keyboard events
-function focusContainer () {
+function focusContainer() {
   containerRef.value?.focus()
 }
 
@@ -82,15 +82,16 @@ defineExpose({
       />
 
       <!-- Empty state -->
-      <div v-else class="editor-outline__empty">
+      <div
+        v-else
+        class="editor-outline__empty"
+      >
         <p>No headings found.</p>
         <p class="editor-outline__empty-hint">
           Add H2-H6 headings to see the document outline.
         </p>
       </div>
     </div>
-
-
   </div>
 </template>
 
@@ -128,8 +129,6 @@ defineExpose({
   font-size: 0.75rem;
   opacity: 0.75;
 }
-
-
 
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {

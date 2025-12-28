@@ -23,7 +23,8 @@ function handleOutlineAction(event: { type: string, line?: number, id: string })
 async function copyToClipboard() {
   try {
     await navigator.clipboard.writeText(editorStore.markdown)
-  } catch (err) { console.error(err) }
+  }
+  catch (err) { console.error(err) }
 }
 
 function downloadMarkdown() {
@@ -51,18 +52,34 @@ function handleFileUpload(event: Event) {
 <template>
   <UApp>
     <UDashboardGroup>
-      <UDashboardPanel collapsible resizable :ui="{ root: 'max-w-96 min-w-64', body: 'md:p-4 ps-2' }">
+      <UDashboardPanel
+        collapsible
+        resizable
+        :ui="{ root: 'max-w-96 min-w-64', body: 'md:p-4 ps-2' }"
+      >
         <template #header>
-          <UDashboardNavbar title="Nuxt Content Outline" :ui="{ left: 'flex-1' }">
+          <UDashboardNavbar
+            title="Nuxt Content Outline"
+            :ui="{ left: 'flex-1' }"
+          >
             <template #right>
-              <UButton icon="i-heroicons-book-open" color="neutral" variant="ghost"
-                to="https://github.com/davestewart/nuxt-content-outline" target="_blank" />
+              <UButton
+                icon="i-heroicons-book-open"
+                color="neutral"
+                variant="ghost"
+                to="https://github.com/davestewart/nuxt-content-outline"
+                target="_blank"
+              />
             </template>
           </UDashboardNavbar>
         </template>
 
         <template #body>
-          <EditorOutline v-model="editorStore.markdown" class="h-full" @action="handleOutlineAction" />
+          <EditorOutline
+            v-model="editorStore.markdown"
+            class="h-full"
+            @action="handleOutlineAction"
+          />
         </template>
       </UDashboardPanel>
 
@@ -77,27 +94,64 @@ function handleFileUpload(event: Event) {
           <template #right>
             <div class="flex items-center gap-2">
               <div class="flex items-center gap-1 border-r border-gray-200 dark:border-gray-800 pr-2 mr-2">
-                <UButton icon="i-heroicons-arrow-uturn-left" variant="ghost" color="gray"
-                  :disabled="!editorStore.canUndo" @click="editorStore.undo" />
-                <UButton icon="i-heroicons-arrow-uturn-right" variant="ghost" color="gray"
-                  :disabled="!editorStore.canRedo" @click="editorStore.redo" />
+                <UButton
+                  icon="i-heroicons-arrow-uturn-left"
+                  variant="ghost"
+                  color="gray"
+                  :disabled="!editorStore.canUndo"
+                  @click="editorStore.undo"
+                />
+                <UButton
+                  icon="i-heroicons-arrow-uturn-right"
+                  variant="ghost"
+                  color="gray"
+                  :disabled="!editorStore.canRedo"
+                  @click="editorStore.redo"
+                />
               </div>
 
               <label class="cursor-pointer">
-                <input type="file" accept=".md,.markdown,.txt" class="sr-only" @change="handleFileUpload">
-                <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-up-tray" size="xs" label="Upload"
-                  as="span" />
+                <input
+                  type="file"
+                  accept=".md,.markdown,.txt"
+                  class="sr-only"
+                  @change="handleFileUpload"
+                >
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-heroicons-arrow-up-tray"
+                  size="xs"
+                  label="Upload"
+                  as="span"
+                />
               </label>
-              <UButton color="neutral" variant="ghost" icon="i-heroicons-clipboard" size="xs" label="Copy"
-                @click="copyToClipboard" />
-              <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-down-tray" size="xs" label="Download"
-                @click="downloadMarkdown" />
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-clipboard"
+                size="xs"
+                label="Copy"
+                @click="copyToClipboard"
+              />
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-arrow-down-tray"
+                size="xs"
+                label="Download"
+                @click="downloadMarkdown"
+              />
             </div>
           </template>
         </UDashboardNavbar>
 
         <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
-          <MarkdownEditor ref="editorRef" v-model="editorStore.markdown" class="h-full" />
+          <MarkdownEditor
+            ref="editorRef"
+            v-model="editorStore.markdown"
+            class="h-full"
+          />
         </div>
       </UDashboardPanel>
     </UDashboardGroup>

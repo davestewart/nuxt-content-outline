@@ -6,10 +6,9 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
   ],
 
-  contentOutline: {
-    minDepth: 2,
-    maxDepth: 6,
-  },
+  devtools: { enabled: true },
+
+  css: ['~/assets/css/main.css'],
 
   content: {
     // Disabling experimental features to stabilize dev build
@@ -18,9 +17,10 @@ export default defineNuxtConfig({
     // },
   },
 
-  css: ['~/assets/css/main.css'],
-
-  devtools: { enabled: true },
-
   compatibilityDate: '2024-11-01',
+
+  contentOutline: {
+    minDepth: 2,
+    maxDepth: 6,
+  },
 })

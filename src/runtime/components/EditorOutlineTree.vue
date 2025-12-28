@@ -10,17 +10,17 @@ const props = defineProps<{
 
 const depth = props.depth ?? 0
 
-function handleNodeClick (node: OutlineNode, event: MouseEvent) {
+function handleNodeClick(node: OutlineNode, event: MouseEvent) {
   event.stopPropagation()
   props.outline.selectNode(node.id)
 }
 
-function handleToggle (node: OutlineNode, event: MouseEvent) {
+function handleToggle(node: OutlineNode, event: MouseEvent) {
   event.stopPropagation()
   props.outline.toggleExpanded(node.id)
 }
 
-function getNodeClasses (node: OutlineNode) {
+function getNodeClasses(node: OutlineNode) {
   const isFocused = props.outline.focusedId.value === node.id
   const isCut = props.outline.cutId.value === node.id
 
@@ -33,7 +33,10 @@ function getNodeClasses (node: OutlineNode) {
 </script>
 
 <template>
-  <ul class="outline-tree" :class="{ 'outline-tree--nested': depth > 0 }">
+  <ul
+    class="outline-tree"
+    :class="{ 'outline-tree--nested': depth > 0 }"
+  >
     <li
       v-for="node in nodes"
       :key="node.id"
@@ -66,7 +69,10 @@ function getNodeClasses (node: OutlineNode) {
             />
           </svg>
         </button>
-        <span v-else class="outline-node__toggle-placeholder" />
+        <span
+          v-else
+          class="outline-node__toggle-placeholder"
+        />
 
         <!-- Heading text -->
         <span class="outline-node__text">
@@ -183,7 +189,7 @@ function getNodeClasses (node: OutlineNode) {
   border-radius: 0.25rem;
   flex-shrink: 0;
 
-  .outline-node--focused > .outline-node__content & {  
+  .outline-node--focused > .outline-node__content & {
     background-color: var(--ui-bg-inverted, rgba(0, 0, 0, 0.65));
     color: var(--ui-text-inverted, white);
   }

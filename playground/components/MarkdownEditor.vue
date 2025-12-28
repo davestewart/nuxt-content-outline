@@ -29,12 +29,12 @@ function scrollToLine(line: number) {
   mirror.style.lineHeight = style.lineHeight
   mirror.style.whiteSpace = 'pre-wrap'
   mirror.style.wordWrap = 'break-word'
-  
+
   // Get content up to the target line
   const lines = props.modelValue.split('\n')
   // Take lines before the target line (line - 1 because line is 1-indexed)
   const contentBefore = lines.slice(0, line - 1).join('\n')
-  
+
   // Set content to mirror
   mirror.textContent = contentBefore
 
@@ -42,17 +42,17 @@ function scrollToLine(line: number) {
   // mirror.scrollHeight includes padding-top + content + padding-bottom.
   // We want to scroll to the top of the *next* line, which starts at (padding-top + content).
   // So we subtract the padding-bottom of the mirror to align exactly.
-  const paddingBottom = parseFloat(style.paddingBottom) || 0
+  const paddingBottom = Number.parseFloat(style.paddingBottom) || 0
   const scrollTop = mirror.scrollHeight - paddingBottom - paddingBottom
 
   textarea.scrollTo({
     top: scrollTop,
-    behavior: 'smooth'
+    behavior: 'smooth',
   })
 }
 
 defineExpose({
-  scrollToLine
+  scrollToLine,
 })
 </script>
 
@@ -62,15 +62,15 @@ defineExpose({
       <textarea
         ref="textareaRef"
         :value="modelValue"
-        @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
         class="playground__textarea-el"
-      ></textarea>
+        @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
+      />
       <!-- Mirror div for scroll calculations -->
       <textarea
         ref="mirrorRef"
         class="playground__mirror"
         aria-hidden="true"
-      ></textarea>
+      />
     </div>
   </div>
 </template>
