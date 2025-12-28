@@ -3,6 +3,7 @@ export default defineNuxtConfig({
     '../src/module',
     '@nuxt/content',
     '@nuxt/ui',
+    '@pinia/nuxt',
   ],
 
   contentOutline: {
