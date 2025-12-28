@@ -76,11 +76,14 @@ function handleFileUpload (event: Event) {
         </template>
 
         <template #body>
-          <EditorOutline
-            v-model="editorStore.markdown"
-            class="h-full"
-            @action="handleOutlineAction"
-          />
+          <ClientOnly>
+            <EditorOutline
+              :key="documentsStore.currentDocId"
+              v-model="editorStore.markdown"
+              class="h-full"
+              @action="handleOutlineAction"
+            />
+          </ClientOnly>
         </template>
       </UDashboardPanel>
 
@@ -89,7 +92,9 @@ function handleFileUpload (event: Event) {
       <UDashboardPanel grow>
         <UDashboardNavbar>
           <template #left>
-            <DocumentSelector />
+            <ClientOnly>
+              <DocumentSelector />
+            </ClientOnly>
           </template>
 
           <template #right>
@@ -150,11 +155,13 @@ function handleFileUpload (event: Event) {
         </UDashboardNavbar>
 
         <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
-          <MarkdownEditor
-            ref="editorRef"
-            v-model="editorStore.markdown"
-            class="h-full"
-          />
+          <ClientOnly>
+            <MarkdownEditor
+              ref="editorRef"
+              v-model="editorStore.markdown"
+              class="h-full"
+            />
+          </ClientOnly>
         </div>
       </UDashboardPanel>
     </UDashboardGroup>

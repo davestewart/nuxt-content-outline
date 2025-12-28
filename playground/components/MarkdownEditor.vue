@@ -84,7 +84,11 @@ defineExpose({
         @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
       />
       <!-- Mirror div for scroll calculations -->
-      <textarea ref="mirrorRef" class="playground__mirror" aria-hidden="true" />
+      <textarea
+        ref="mirrorRef"
+        class="playground__mirror"
+        aria-hidden="true"
+      />
     </div>
   </div>
 </template>
