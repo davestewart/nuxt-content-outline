@@ -291,6 +291,82 @@ describe('MarkdownOutline', () => {
         })
     })
 
+    describe('promoteSectionTree', () => {
+        it('should promote a section and its descendants (H3->H2, H4->H3)', () => {
+            const md = `
+## Root
+### Parent
+#### Child
+`
+            const outline = new MarkdownOutline(md)
+            const tree = outline.getOutline()
+
+            // tree[0] is Root
+            // tree[0].children[0] is Parent (H3)
+            const parentId = tree[0]!.children[0]!.id
+
+            const result = outline.promoteSectionTree(parentId)
+            expect(result).toBe(true)
+
+            const newMd = outline.toMarkdown()
+            // Parent should be H2
+            expect(newMd).toContain('## Parent')
+            // Child should be H3
+            expect(newMd).toContain('### Child')
+
+            // Should properly close/structure
+            // In plain text check:
+            // ## Root
+            // ## Parent
+            // ### Child
+        })
+
+        it('should fail if parent would go below min depth', () => {
+            const md = `## Top`
+            const outline = new MarkdownOutline(md, { minDepth: 2 })
+            const tree = outline.getOutline()
+            const result = outline.promoteSectionTree(tree[0]!.id)
+            expect(result).toBe(false)
+        })
+    })
+
+    describe('demoteSectionTree', () => {
+        it('should demote a section and its descendants (H2->H3, H3->H4)', () => {
+            const md = `
+## Parent
+### Child
+`
+            const outline = new MarkdownOutline(md)
+            const tree = outline.getOutline()
+
+            const parentId = tree[0]!.id
+            const result = outline.demoteSectionTree(parentId)
+            expect(result).toBe(true)
+
+            const newMd = outline.toMarkdown()
+            expect(newMd).toContain('### Parent')
+            expect(newMd).toContain('#### Child')
+        })
+
+        it('should fail if any descendant exceeds max depth', () => {
+            const md = `
+## Parent
+###### Child
+`
+            const outline = new MarkdownOutline(md, { maxDepth: 6 })
+            const tree = outline.getOutline()
+
+            // Demoting Parent (H2->H3) checks Child (H6->H7). Should fail.
+            const result = outline.demoteSectionTree(tree[0]!.id)
+            expect(result).toBe(false)
+
+            // Verify no change
+            const newMd = outline.toMarkdown()
+            expect(newMd).toContain('## Parent')
+            expect(newMd).toContain('###### Child')
+        })
+    })
+
     describe('toMarkdown round-trip', () => {
         it('should preserve content when no changes made', () => {
             const outline = new MarkdownOutline(testMarkdown)

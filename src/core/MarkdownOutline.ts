@@ -280,6 +280,67 @@ export class MarkdownOutline {
         return true
     }
 
+    /**
+     * Promote a section and all its descendants (decrease depth)
+     */
+    promoteSectionTree(id: string): boolean {
+        const idx = this.findHeadingIndexById(id)
+        if (idx === -1) return false
+
+        const heading = this.ast.children[idx]
+        if (!heading || !isHeading(heading)) return false
+
+        // Check availability
+        if (heading.depth <= this.options.minDepth) return false
+
+        // Get recursion range
+        const range = this.findSectionRange(idx)
+
+        // Apply
+        // We only touch headings in the range. 
+        // range.end is exclusive, so we loop while i < range.end
+        for (let i = range.start; i < range.end; i++) {
+            const node = this.ast.children[i]
+            if (node && isHeading(node)) {
+                // Ensure we don't go below 1 (though minDepth check on root should prevent this generally, 
+                // deeper nodes are fine)
+                if (node.depth > 1) {
+                    node.depth = (node.depth - 1) as 1 | 2 | 3 | 4 | 5 | 6
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Demote a section and all its descendants (increase depth)
+     */
+    demoteSectionTree(id: string): boolean {
+        const idx = this.findHeadingIndexById(id)
+        if (idx === -1) return false
+
+        const heading = this.ast.children[idx]
+        if (!heading || !isHeading(heading)) return false
+
+        // Check availability - check if ANY node in tree would exceed maxDepth
+        const range = this.findSectionRange(idx)
+        for (let i = range.start; i < range.end; i++) {
+            const node = this.ast.children[i]
+            if (node && isHeading(node)) {
+                if (node.depth >= this.options.maxDepth) return false
+            }
+        }
+
+        // Apply
+        for (let i = range.start; i < range.end; i++) {
+            const node = this.ast.children[i]
+            if (node && isHeading(node)) {
+                node.depth = (node.depth + 1) as 1 | 2 | 3 | 4 | 5 | 6
+            }
+        }
+        return true
+    }
+
     // ============ CRUD ============
 
     /**

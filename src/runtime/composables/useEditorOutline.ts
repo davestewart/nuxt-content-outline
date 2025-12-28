@@ -165,6 +165,24 @@ export function useEditorOutline(
         return result
     }
 
+    function promoteSectionTree(id: string): boolean {
+        if (!outline) return false
+        const result = outline.promoteSectionTree(id)
+        if (result) {
+            refreshAndEmit('promote', id)
+        }
+        return result
+    }
+
+    function demoteSectionTree(id: string): boolean {
+        if (!outline) return false
+        const result = outline.demoteSectionTree(id)
+        if (result) {
+            refreshAndEmit('demote', id)
+        }
+        return result
+    }
+
     /**
      * Select a node (triggers onSelect callback - for click/Enter only)
      */
@@ -503,12 +521,20 @@ export function useEditorOutline(
         }
         if (event.key === 'ArrowRight' && isMeta && focusedId) {
             event.preventDefault()
-            demoteSection(focusedId)
+            if (event.shiftKey) {
+                demoteSectionTree(focusedId)
+            } else {
+                demoteSection(focusedId)
+            }
             return true
         }
         if (event.key === 'ArrowLeft' && isMeta && focusedId) {
             event.preventDefault()
-            promoteSection(focusedId)
+            if (event.shiftKey) {
+                promoteSectionTree(focusedId)
+            } else {
+                promoteSection(focusedId)
+            }
             return true
         }
 
@@ -591,6 +617,8 @@ export function useEditorOutline(
         moveSection,
         promoteSection,
         demoteSection,
+        promoteSectionTree,
+        demoteSectionTree,
         moveFocusedUp,
         moveFocusedDown,
 
