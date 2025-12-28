@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@nuxt/content": "^3.6.0",
-    "nuxt": "^4.2.2"
+    "@vueuse/core": "^14.1.0",
+    "nuxt": "^4.2.2",
+    "pinia": "^3.0.4"
   },
   "devDependencies": {
     "@nuxt/ui": "^4.3.0",
